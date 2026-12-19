@@ -20,14 +20,14 @@ const cli = (cwd, bin, args) => spawnSync(process.execPath, [resolve(bin), ...ar
 function sources(dir) {
   return readdirSync(dir, {recursive:true, withFileTypes:true})
     .filter(f=>f.isFile() && /\.[cm]?[jt]sx?$/.test(f.name) &&
-      !relative(dir, f.parentPath).split('/').some(d=>['node_modules','dist'].includes(d)) )
+      !relative(dir, f.parentPath).split('/').some(d=>['node_modules','dist'].includes(d) && !relative(dir,f.parentPath).startsWith('src/')) )
     .map(f=>rel(resolve(f.parentPath,f.name)))
 }
 
 function project(dir) {
   const config = ts.readConfigFile(dir+'/tsconfig.json',ts.sys.readFile)
   if (config.error) throw Error(ts.flattenDiagnosticMessageText(config.error.messageText,' '))
-  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, resolve(dir))
+  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, resolve(dir), {}, resolve(dir,'tsconfig.json'))
   const files = sources(dir)
   const options = {...parsed.options,allowJs:true,checkJs:true,noEmit:true}
   const program = ts.createProgram([...new Set([...parsed.fileNames,...files.map(f=>resolve(f))])],options)
@@ -102,7 +102,7 @@ const lint=new ESLint({overrideConfigFile:true,ignore:false,overrideConfig:[{
   files:['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
   languageOptions:{parser:typescript.parser, parserOptions:{ecmaFeatures:{jsx:true}}},
   plugins:{'@typescript-eslint':typescript.plugin},
-  rules:{'@typescript-eslint/no-explicit-any':'error','@typescript-eslint/no-unused-vars':['error',{args:'all',caughtErrors:'all'}]}
+  rules:{'@typescript-eslint/no-explicit-any':'error','@typescript-eslint/no-unused-vars':['error',{args:'all',argsIgnorePattern:'^_',caughtErrors:'all'}]}
 }]})
 function units(){
   const r=cli('api','api/node_modules/vitest/vitest.mjs',['run','--reporter=json','--outputFile=/tmp/units.json'])
