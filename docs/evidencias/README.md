@@ -35,3 +35,39 @@ G12 web/src/prova.ts origem local fixa
 ```
 
 Os dois exemplos próprios foram aplicados simultaneamente. Além de G11 e G12, a análise identificou os arquivos sem uso. Em um ensaio adicional, nove arquivos temporários produziram 18 diagnósticos em uma única chamada. O ensaio incluiu import dinâmico de OpenAI, tipo importado de repositório, reexportação de tipo da API no front, ciclo só de tipos, acesso ao ambiente por colchetes, erro de atribuição, variável sem uso e um tipo sem consumidor em módulo usado por teste.
+
+## Kit oficial
+
+Executei o comando abaixo em clone descartável e limpo, primeiro com o código de c1bec4a, depois com a versão 65b9f81. As duas execuções concluíram com código 0. A linha de base passou e cada caso devolveu código 1 com o ID e o arquivo esperados. Os tempos foram extraídos dos logs do kit. Não incluem a construção inicial da imagem.
+
+~~~sh
+bash kit-gates/verificar.sh . "npm run gates"
+~~~
+
+| Caso | 1ª execução | 2ª execução |
+|---|---:|---:|
+| G01-a-retorno-texto | 15 s | 15 s |
+| G01-b-rotulo-texto-no-front | 22 s | 19 s |
+| G02-a-variavel-sem-uso | 22 s | 16 s |
+| G02-b-parametro-any | 15 s | 18 s |
+| G02-c-import-sem-uso | 12 s | 14 s |
+| G03-teste-falhando | 12 s | 12 s |
+| G04-a-prisma-na-rota | 12 s | 12 s |
+| G04-b-rota-importa-repositorio | 17 s | 11 s |
+| G05-a-env-na-api | 18 s | 12 s |
+| G05-b-env-no-front | 12 s | 13 s |
+| G06-a-servico-com-tipo-express | 14 s | 13 s |
+| G06-b-servico-importa-http | 13 s | 11 s |
+| G07-openai-no-servico | 13 s | 11 s |
+| G08-front-importa-api | 14 s | 11 s |
+| G09-a-ciclo-na-api | 14 s | 11 s |
+| G09-b-ciclo-no-front | 12 s | 11 s |
+| G10-a-arquivo-sem-uso | 11 s | 11 s |
+| G10-b-dependencia-sem-uso | 15 s | 12 s |
+| G10-c-export-sem-uso | 14 s | 13 s |
+
+## Revisão final
+
+O avaliador independente conferiu o histórico de incidentes, as pastas fixas, o hook e a ausência de supressões. Na sequência ampliei a cobertura de G10 para JavaScript e a de G11 para o import de PrismaClient com outro nome. Verifiquei os dois ajustes em arquivos temporários com extensões .jsx, .mjs e .cjs e com o alias ORM. Também repeti a tentativa de commit com G1 e G2 e a execução dos exemplos G11 e G12.
+
+Na cópia principal, o navegador autenticou os três perfis e encerrou cada sessão. A opção de novo chamado apareceu somente para cliente. As estatísticas apareceram somente para admin, com as três tabelas preenchidas.
