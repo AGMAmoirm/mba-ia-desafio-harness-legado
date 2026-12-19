@@ -1,0 +1,1 @@
+{"entry":["src/main.ts","src/jobs/triage-worker.ts","src/**/*.test.ts","test/**/*.test.ts","prisma/seed.ts","vitest*.mts"],"project":["src/**/*.{ts,tsx,js,mts,cts}","test/**/*.ts","prisma/**/*.ts","*.mts"],"includeEntryExports":true}

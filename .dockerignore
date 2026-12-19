@@ -1,0 +1,12 @@
+**
+!package*.json
+!api/
+!api/**
+!web/
+!web/**
+!scripts/
+!scripts/**
+**/node_modules
+**/.env
+**/dist
+**/uploads

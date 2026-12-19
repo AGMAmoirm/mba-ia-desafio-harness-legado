@@ -1,0 +1,6 @@
+{
+ "name":"balcao-harness",
+ "private":true,
+ "scripts":{"up":"node scripts/local.mjs up","down":"node scripts/local.mjs down","gates":"node scripts/local.mjs gates"},
+ "devDependencies":{"eslint":"9.39.1","typescript-eslint":"8.48.1","typescript":"5.9.3","knip":"5.70.2"}
+}
