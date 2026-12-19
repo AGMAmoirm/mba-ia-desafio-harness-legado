@@ -105,9 +105,9 @@ const lint=new ESLint({overrideConfigFile:true,ignore:false,overrideConfig:[{
   rules:{'@typescript-eslint/no-explicit-any':'error','@typescript-eslint/no-unused-vars':['error',{args:'all',caughtErrors:'all'}]}
 }]})
 function units(){
-  const r=cli('api','api/node_modules/vitest/vitest.mjs',['run','--reporter=json'])
+  const r=cli('api','api/node_modules/vitest/vitest.mjs',['run','--reporter=json','--outputFile=/tmp/units.json'])
   let found=false
-  for(const t of JSON.parse(r.stdout).testResults) if(t.status==='failed'){
+  for(const t of JSON.parse(readFileSync('/tmp/units.json','utf8')).testResults) if(t.status==='failed'){
     report('G3',rel(t.name),t.message||t.assertionResults.filter(a=>a.status==='failed').map(a=>a.fullName).join(', '))
     found=true
   }
