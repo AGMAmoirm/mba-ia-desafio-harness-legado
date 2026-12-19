@@ -1,1 +1,10 @@
-{"entry":["src/main.tsx","vite.config.ts"],"project":["src/**/*.{ts,tsx,js,jsx,mts,cts}","*.ts"],"includeEntryExports":true}
+{
+  "entry": [
+    "src/main.tsx",
+    "vite.config.ts"
+  ],
+  "project": [
+    "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+  ],
+  "includeEntryExports": true
+}

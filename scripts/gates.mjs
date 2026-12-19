@@ -1,7 +1,7 @@
 import ts from 'typescript'
 import { ESLint } from 'eslint'
 import typescript from 'typescript-eslint'
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, relative, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -61,6 +61,16 @@ function inspect(source,file,options) {
     if(file.startsWith('web/') && inside(target,'api')) report('G8',file,spec)
   }
   const text = n=>n.getText(source).replace(/\s/g,'')
+  const prismaNames = new Set(['PrismaClient'])
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== '@prisma/client') continue
+    const bindings = statement.importClause?.namedBindings
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const part of bindings.elements) {
+        if ((part.propertyName ?? part.name).text === 'PrismaClient') prismaNames.add(part.name.text)
+      }
+    }
+  }
   function visit(n) {
     if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n)) {
       if(n.moduleSpecifier) dependency(n.moduleSpecifier.text)
@@ -77,7 +87,7 @@ function inspect(source,file,options) {
       const owner=text(n.initializer)
       if((api&&!file.startsWith('api/src/config/')&&owner==='process')||(web&&!file.startsWith('web/src/config/')&&owner==='import.meta'))report('G5',file,'env')
     }
-    if(api&&!file.startsWith('api/src/repositories/')&&ts.isNewExpression(n)&&/(^|\.)PrismaClient$/.test(text(n.expression))) report('G11',file,'PrismaClient fora de repositories')
+    if(api&&!file.startsWith('api/src/repositories/')&&ts.isNewExpression(n)&&prismaNames.has(text(n.expression).split('.').at(-1))) report('G11',file,'PrismaClient fora de repositories')
     if(web&&(ts.isStringLiteralLike(n)||ts.isTemplateHead(n))&&/https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(n.text))report('G12',file,'origem local fixa')
     ts.forEachChild(n,visit)
   }

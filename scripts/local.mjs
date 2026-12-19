@@ -18,7 +18,13 @@ Object.assign(process.env, { BALCAO_DB:db, BALCAO_IMAGE:image, BALCAO_SUBNET:sub
 function run(cmd,args,capture=false){
   const result = spawnSync(cmd,args,{stdio:capture?'pipe':'inherit',encoding:'utf8'})
   if(result.error) throw result.error
-  if(result.status!==0) throw Error(result.stderr || cmd+' '+args[0]+' falhou')
+  if(result.status!==0){
+    if(cmd==='docker' && args[0]==='run' && result.status===1){
+      process.exitCode=1
+      return
+    }
+    throw Error(result.stderr || cmd+' '+args[0]+' falhou')
+  }
   return result.stdout?.trim()
 }
 const docker = (...args)=>run('docker',args)
