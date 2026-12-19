@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# G1 (tipos) + G2 (lint) sobre os arquivos do índice, antes de gravar o commit.
+exec node scripts/local.mjs gates --staged

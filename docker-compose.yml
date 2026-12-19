@@ -1,14 +1,62 @@
+x-node: &node
+  image: ${BALCAO_IMAGE:?Use npm run up}
+  init: true
+  working_dir: /balcao/api
+  environment:
+    DATABASE_URL: postgresql://balcao:balcao@db:5432/${BALCAO_DB}
+    AI_MODE: fake
+    JWT_SECRET: ${BALCAO_SECRET}
+    UPLOAD_DIR: /data/uploads
+
 services:
   db:
     image: postgres:16
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
-      POSTGRES_DB: balcao
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${BALCAO_DB}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "db", "-U", "balcao", "-d", "${BALCAO_DB}"]
+      interval: 2s
+      retries: 35
+  api:
+    <<: *node
+    command: ["sh", "-ec", "npx prisma migrate deploy && exec node_modules/.bin/tsx src/main.ts"]
+    ports: ["127.0.0.1::4000"]
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ./.balcao/uploads:/data/uploads
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://api:4000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  worker:
+    <<: *node
+    command: ["node_modules/.bin/tsx","src/jobs/triage-worker.ts"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+  web:
+    <<: *node
+    working_dir: /balcao/web
+    environment: {}
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+    ports: ["127.0.0.1::5173"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://web:5173/api/health"]
+      interval: 3s
+      timeout: 4s
+      retries: 35
 
 volumes:
   pgdata:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BALCAO_SUBNET}
