@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TicketService, formatTicketRef } from './ticket-service'
-import { HttpError } from '../http/errors'
+import { TicketService } from './ticket-service'
+import { formatTicketRef } from './notification-service'
+import { ApplicationError as HttpError } from '../domain/error'
 import { CurrentUser, Ticket } from '../domain/ticket'
 import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
 import { ReplyRepository } from '../repositories/reply-repository'
@@ -54,7 +55,7 @@ class FakeTicketRepository implements TicketRepository {
 }
 
 class FakeReplyRepository implements ReplyRepository {
-  items: any[] = []
+  items: Awaited<ReturnType<ReplyRepository["create"]>>[] = []
 
   async create(data: { ticketId: string; authorId: string; body: string }) {
     const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
@@ -70,7 +71,8 @@ const otherAgent: CurrentUser = { id: 'a2', role: 'agent' }
 const admin: CurrentUser = { id: 'adm', role: 'admin' }
 
 async function expectHttpError(promise: Promise<unknown>, status: number, code: string) {
-  const err: any = await promise.catch((e) => e)
+  const err = await promise.catch((e: unknown) => e)
+  if (!(err instanceof HttpError)) throw err
   expect(err).toBeInstanceOf(HttpError)
   expect(err.status).toBe(status)
   expect(err.code).toBe(code)
