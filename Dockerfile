@@ -1,6 +1,6 @@
-FROM node:22-bookworm
+FROM node:22.24.0-bookworm
 WORKDIR /balcao
-COPY package*.json ./
+COPY package*.json eslint.config.mjs ./
 RUN npm ci --no-audit --no-fund
 COPY api/package*.json api/
 COPY api/prisma/schema.prisma api/prisma/

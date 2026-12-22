@@ -62,7 +62,9 @@ export class TicketService {
   async getDetails(user: CurrentUser, id: string) {
     await this.getById(user, id)
     const details = await this.tickets.findByIdWithDetails(id)
-    if (!details) throw new HttpError(404, 'not_found', 'Chamado não encontrado')
+    // O legado não tratava este caso (só ocorre se o chamado sumir entre as duas leituras) e
+    // respondia 500 internal_error. Mantém o mesmo status, sem inventar um 404 novo.
+    if (!details) throw new Error('Chamado sumiu entre a autorização e a leitura dos detalhes')
     return details
   }
 

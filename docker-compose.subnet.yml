@@ -1,0 +1,6 @@
+# Override opcional, aplicado por scripts/local.mjs só quando há sub-rede definida para a cópia.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BALCAO_SUBNET:?defina BALCAO_SUBNET}

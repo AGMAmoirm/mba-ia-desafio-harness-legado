@@ -1,6 +1,5 @@
 import ts from 'typescript'
 import { ESLint } from 'eslint'
-import typescript from 'typescript-eslint'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, relative, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -108,12 +107,8 @@ function cycles(){
   }
 }
 
-const lint=new ESLint({overrideConfigFile:true,ignore:false,overrideConfig:[{
-  files:['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
-  languageOptions:{parser:typescript.parser, parserOptions:{ecmaFeatures:{jsx:true}}},
-  plugins:{'@typescript-eslint':typescript.plugin},
-  rules:{'@typescript-eslint/no-explicit-any':'error','@typescript-eslint/no-unused-vars':['error',{args:'all',argsIgnorePattern:'^_',caughtErrors:'all'}]}
-}]})
+// Regras de G2 em eslint.config.mjs (raiz); nenhum arquivo é ignorado.
+const lint=new ESLint({overrideConfigFile:resolve('eslint.config.mjs'),ignore:false})
 function units(){
   const r=cli('api','api/node_modules/vitest/vitest.mjs',['run','--reporter=json','--outputFile=/tmp/units.json'])
   let found=false

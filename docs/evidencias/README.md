@@ -66,8 +66,8 @@ bash kit-gates/verificar.sh . "npm run gates"
 | G10-b-dependencia-sem-uso | 15 s | 12 s |
 | G10-c-export-sem-uso | 14 s | 13 s |
 
-## Revisão final
+## Ajustes finais
 
-O avaliador independente conferiu o histórico de incidentes, as pastas fixas, o hook e a ausência de supressões. Na sequência ampliei a cobertura de G10 para JavaScript e a de G11 para o import de PrismaClient com outro nome. Verifiquei os dois ajustes em arquivos temporários com extensões .jsx, .mjs e .cjs e com o alias ORM. Também repeti a tentativa de commit com G1 e G2 e a execução dos exemplos G11 e G12.
+Uma revisão por subagente apontou dois pontos cegos dos gates (ver [incidente 1](../incidentes.md)). Na sequência ampliei a cobertura de G10 para JavaScript e a de G11 para o import de PrismaClient com outro nome. Verifiquei os dois ajustes em arquivos temporários com extensões .jsx, .mjs e .cjs e com o alias ORM. Também repeti a tentativa de commit com G1 e G2 e a execução dos exemplos G11 e G12.
 
 Na cópia principal, o navegador autenticou os três perfis e encerrou cada sessão. A opção de novo chamado apareceu somente para cliente. As estatísticas apareceram somente para admin, com as três tabelas preenchidas.

@@ -26,4 +26,4 @@ No Windows, use Linux via WSL2. No macOS, habilite o acesso à pasta pelo Docker
 - Evite ciclos, arquivos, exports e dependências sem uso. Não suprima diagnósticos.
 - Preserve contas, contrato HTTP, modo fake e worker separado.
 
-[Execução e gates](README.md) · [Incidentes](docs/incidentes.md) · [Hook](.githooks/pre-commit)
+[Execução e gates](README.md) · [Lint](eslint.config.mjs) · [Incidentes](docs/incidentes.md) · [Hook](.githooks/pre-commit)

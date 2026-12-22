@@ -7,10 +7,11 @@ x-node: &node
     AI_MODE: fake
     JWT_SECRET: ${BALCAO_SECRET}
     UPLOAD_DIR: /data/uploads
+    HOME: /tmp
 
 services:
   db:
-    image: postgres:16
+    image: postgres:16.16
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
@@ -22,6 +23,8 @@ services:
       retries: 35
   api:
     <<: *node
+    # Mesmo UID/GID do usuário que roda npm run up: anexos em .balcao/uploads não ficam de root no host.
+    user: "${BALCAO_UID:-1000}:${BALCAO_GID:-1000}"
     command: ["sh", "-ec", "npx prisma migrate deploy && exec node_modules/.bin/tsx src/main.ts"]
     ports: ["127.0.0.1::4000"]
     volumes:
@@ -35,6 +38,7 @@ services:
       retries: 40
   worker:
     <<: *node
+    user: "${BALCAO_UID:-1000}:${BALCAO_GID:-1000}"
     command: ["node_modules/.bin/tsx","src/jobs/triage-worker.ts"]
     depends_on:
       api: {condition: service_healthy}
@@ -55,8 +59,5 @@ services:
 
 volumes:
   pgdata:
-networks:
-  default:
-    ipam:
-      config:
-        - subnet: ${BALCAO_SUBNET}
+# Sub-rede: o Docker escolhe. scripts/local.mjs só aplica docker-compose.subnet.yml quando
+# BALCAO_SUBNET é definida ou quando o Docker não tem faixa livre (ver README, Decisões).
